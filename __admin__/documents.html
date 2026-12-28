@@ -528,7 +528,7 @@ table.d-items{width:100%;border-collapse:collapse;table-layout:fixed}
       company: { ko: '웨일랜드', en: 'Whaleland' },
       brand: { ko: '해드리오', en: 'Haedurio' },
       representative: { ko: '김정후', en: 'Jeonghu Kim' },
-      address: { ko: '서울특별시 강남구 언주로 425', en: 'Eonju-ro 425, Gangnam-gu, Seoul, Republic of Korea' },
+      address: { ko: '경기도 화성시 동탄구 동탄중심상가1길 36, 원영빌딩 8층 801-293A호', en: '801-293A, 8F, Wonyeong Building, 36, Dongtanjungsimsangga 1-gil, Dongtan-gu, Hwaseong-si, Gyeonggi-do, Republic of Korea' },
       registration: '428-04-03222',
       ecommerce: { ko: '2025-서울강남-04140', en: '2025-Seoul Gangnam-04140' },
       email: 'contact@whalelandkr.com', phone: '+82 10-4982-4357', website: 'www.haedurio.com'
@@ -673,6 +673,14 @@ table.d-items{width:100%;border-collapse:collapse;table-layout:fixed}
         quote_days: intIn(P.quote_days, DEFAULTS.prefs.quote_days)
       }
     };
+  }
+  // The company moved in December 2026. Settings saved before that still hold the Gangnam address, so show the new one.
+  // Only the settings change here: issued documents keep the address in their own snapshot.
+  function moveAddress(s) {
+    var A = s.issuer.address, D = DEFAULTS.issuer.address;
+    if (/언주로\s*425/.test(A.ko)) A.ko = D.ko;
+    if (/Eonju-ro,?\s*425|425,?\s*Eonju-ro/i.test(A.en)) A.en = D.en;
+    return s;
   }
   // A document shows the settings of the day it was issued; drafts follow the current settings.
   function basics(d) { return d.data.snapshot ? normSettings(d.data.snapshot) : settings; }
@@ -2068,7 +2076,7 @@ table.d-items{width:100%;border-collapse:collapse;table-layout:fixed}
     var problem = '';
     try { await store.probe(); }
     catch (e) { problem = 'DB에 연결하지 못했어요(' + errText(e) + '). 새로고침해 주세요.'; }
-    try { settings = normSettings(await store.loadSettings()); }
+    try { settings = moveAddress(normSettings(await store.loadSettings())); }
     catch (e) { problem = problem || '기본정보를 불러오지 못했어요: ' + errText(e); }
     try { numbers = await store.numbers(); }
     catch (e) { problem = problem || '문서 번호 목록을 불러오지 못했어요: ' + errText(e); }
